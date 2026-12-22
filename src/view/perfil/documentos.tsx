@@ -229,7 +229,8 @@ function Formulario({ navigation, title, doc, tipos }: ScreenProps<'DocumentoFor
     try {
       const a = await pick();
       if (!a) return;
-      const erro = !mimeOf(a.name) ? 'O ficheiro tem de ser uma imagem, PDF, Word ou Excel.' : (a.size ?? 0) > TAMANHO_MAX ? 'O ficheiro pode ter no máximo 20 MB.' : '';
+      // As imagens não têm limite aqui: são reduzidas a 500 KB no envio
+      const erro = !mimeOf(a.name) ? 'O ficheiro tem de ser uma imagem, PDF, Word ou Excel.' : !a.type.startsWith('image/') && (a.size ?? 0) > TAMANHO_MAX ? 'O ficheiro pode ter no máximo 20 MB.' : '';
       setErroAnexo(erro);
       setAnexo(erro ? null : a);
     } catch {
@@ -256,7 +257,7 @@ function Formulario({ navigation, title, doc, tipos }: ScreenProps<'DocumentoFor
       <Formik initialValues={initial} validationSchema={schema} onSubmit={onSubmit}>
         {({ handleSubmit, isSubmitting }) => (
           <View className="gap-[18pxh]">
-            <Wrapper label={doc ? 'Trocar o ficheiro (opcional)' : 'Ficheiro'} hint="Imagem, PDF, Word ou Excel, até 20 MB." error={erroAnexo}>
+            <Wrapper label={doc ? 'Trocar o ficheiro (opcional)' : 'Ficheiro'} hint="Imagem, PDF, Word ou Excel. PDF, Word e Excel até 20 MB." error={erroAnexo}>
               {(anexo || doc) && (
                 <Card>
                   <Fact icon="file">{anexo ? `${anexo.name}${anexo.size ? ` (${formatSize(anexo.size)})` : ''}` : `Actual: ${doc!.ficheiro_nome}`}</Fact>

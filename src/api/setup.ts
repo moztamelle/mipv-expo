@@ -2,6 +2,7 @@ import axios, { type AxiosError } from 'axios';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { type ApiResult, HTTP_STATUS, type HttpError } from './api-response-status';
+import { compressImage } from '@/utils/compress-image';
 
 /** Em desenvolvimento, a API corre no computador que serve a app (o mesmo endereço do "expo start"). */
 const devUrl = () => {
@@ -62,16 +63,23 @@ export async function request<T>(
   }
 }
 
-/** Envio de uma imagem (multipart), a partir do endereço dela no aparelho. */
-export async function uploadFile<T>(url: string, field: string, uri: string): Promise<ApiResult<T>> {
+/** Envio de uma imagem (multipart), a partir do endereço dela no aparelho. Vai reduzida até 500 KB. */
+export async function uploadFile<T>(url: string, field: string, original: string): Promise<ApiResult<T>> {
+  const uri = await compressImage(original);
   const form = new FormData();
   if (Platform.OS === 'web') form.append(field, await (await fetch(uri)).blob(), 'foto.jpg');
   else form.append(field, { uri, name: 'foto.jpg', type: 'image/jpeg' } as unknown as Blob);
   return request<T>('post', url, { data: form, headers: { 'Content-Type': 'multipart/form-data' } });
 }
 
-/** Formulário com um documento anexo (campo ficheiro). Tem mais tempo do que os outros pedidos: pode ter 20 MB. */
-export async function sendForm<T>(method: 'post' | 'put', url: string, values: Record<string, string>, file: { uri: string; name: string; type: string } | null): Promise<ApiResult<T>> {
+/**
+ * Formulário com um documento anexo (campo ficheiro). Tem mais tempo do que os outros pedidos: pode ter 20 MB.
+ * Um documento que seja imagem vai reduzido até 500 KB (lado maior até 2400 px, para o texto se ler); os outros ficheiros vão como estão.
+ */
+export async function sendForm<T>(method: 'post' | 'put', url: string, values: Record<string, string>, anexo: { uri: string; name: string; type: string } | null): Promise<ApiResult<T>> {
+  const file = anexo?.type.startsWith('image/')
+    ? { uri: await compressImage(anexo.uri, 2400), name: `${anexo.name.replace(/\.[^.]+$/, '')}.jpg`, type: 'image/jpeg' }
+    : anexo;
   const form = new FormData();
   Object.entries(values).forEach(([k, v]) => form.append(k, v));
   // O React Native codifica o nome do ficheiro (acentos e espaços): segue à parte
