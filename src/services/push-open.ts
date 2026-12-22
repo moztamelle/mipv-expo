@@ -6,13 +6,13 @@ import { disponivel, notifications } from './push';
 export interface PushData {
   tipo?: string;
   evento_id?: string;
-  anuncio_id?: string;
+  postagem_id?: string;
 }
 
 /** Ecrã que cada aviso abre, no sino e no push. Devolve false se não houver nenhum. */
 export const openNotification = (tipo: string | undefined, dados: PushData | null | undefined): boolean => {
   if (!navigationRef.isReady()) return false;
-  if (dados?.anuncio_id) navigationRef.navigate('Anuncio', { id: Number(dados.anuncio_id) });
+  if (dados?.postagem_id) navigationRef.navigate('Postagem', { id: Number(dados.postagem_id) });
   else if (dados?.evento_id) navigationRef.navigate('Evento', { id: Number(dados.evento_id) });
   else if (tipo?.startsWith('CONVITE_FAMILIA')) navigationRef.navigate('Familia');
   else if (tipo === 'MEMBRESIA') void useMembresia.getState().check(true);

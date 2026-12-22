@@ -1,6 +1,6 @@
 import api from '@/api';
 import { errorMessage } from '@/api/api-response-status';
-import AnuncioCard from '@/components/AnuncioCard';
+import PostagemCard from '@/components/PostagemCard';
 import Bell from '@/components/Bell';
 import Button from '@/components/Button';
 import Card, { Section } from '@/components/Card';
@@ -13,7 +13,7 @@ import Txt from '@/components/Txt';
 import { type Area, AREAS, IGREJA, TONES } from '@/constants/theme';
 import { useAsync } from '@/hooks/use-async';
 import useRefreshOnFocus from '@/hooks/use-refresh-on-focus';
-import type { Anuncio } from '@/model/anuncio';
+import type { Postagem } from '@/model/postagem';
 import type { Paginated } from '@/model/church';
 import type { Evento } from '@/model/evento';
 import type { Multimedia } from '@/model/multimedia';
@@ -28,14 +28,14 @@ import { Pressable, View } from 'react-native';
 
 /** As três listas da página inicial; se uma falhar, falha o conjunto (é quase sempre falta de internet). */
 const load = async () => {
-  const [eventos, anuncios, conteudos] = await Promise.all([
+  const [eventos, postagens, conteudos] = await Promise.all([
     api.get<Paginated<Evento>>('/api/eventos', { limit: 2 }),
-    api.get<Paginated<Anuncio>>('/api/anuncios', { limit: 3 }),
+    api.get<Paginated<Postagem>>('/api/postagens', { limit: 3 }),
     api.get<Paginated<Multimedia>>('/api/multimedia', { limit: 4 }),
   ]);
-  for (const r of [eventos, anuncios, conteudos]) if (!r.ok) return r;
-  if (!eventos.ok || !anuncios.ok || !conteudos.ok) throw new Error('impossível');
-  return { ok: true as const, data: { eventos: eventos.data.data, anuncios: anuncios.data.data, conteudos: conteudos.data.data } };
+  for (const r of [eventos, postagens, conteudos]) if (!r.ok) return r;
+  if (!eventos.ok || !postagens.ok || !conteudos.ok) throw new Error('impossível');
+  return { ok: true as const, data: { eventos: eventos.data.data, postagens: postagens.data.data, conteudos: conteudos.data.data } };
 };
 
 export default function Inicio() {
@@ -89,9 +89,9 @@ export default function Inicio() {
       {!data && error && <ErrorState message={errorMessage(error)} onRetry={refresh} />}
       {data && (
         <>
-          {data.anuncios.length > 0 && (
-            <Section title="Anúncios" action={{ label: 'Ver todos', onPress: () => navigation.navigate('Anuncios') }}>
-              {data.anuncios.map((a) => <AnuncioCard key={a.id} anuncio={a} />)}
+          {data.postagens.length > 0 && (
+            <Section title="Postagens" action={{ label: 'Ver todas', onPress: () => navigation.navigate('Postagens') }}>
+              {data.postagens.map((p) => <PostagemCard key={p.id} postagem={p} />)}
             </Section>
           )}
           <Section title="Próximos eventos" action={data.eventos.length ? { label: 'Ver todos', onPress: () => navigation.navigate('Tabs', { screen: 'Eventos' }) } : undefined}>

@@ -23,7 +23,7 @@ const LOOK: Record<string, { tone: Tone; icon: IconName }> = {
   EVENTO_ALTERADO: { tone: 'warning', icon: 'calendar' },
   EVENTO_CANCELADO: { tone: 'danger', icon: 'calendar' },
   INSCRICAO: { tone: 'success', icon: 'calendar' },
-  ANUNCIO: { tone: 'violet', icon: 'megaphone' },
+  POSTAGEM: { tone: 'violet', icon: 'image' },
   CONVITE_FAMILIA: { tone: 'violet', icon: 'users' },
   CONVITE_FAMILIA_RESPOSTA: { tone: 'violet', icon: 'users' },
   MEMBRESIA: { tone: 'success', icon: 'check' },

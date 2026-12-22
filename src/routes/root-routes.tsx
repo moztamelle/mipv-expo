@@ -4,7 +4,7 @@ import MembresiaPrompt from '@/components/MembresiaPrompt';
 import { colors } from '@/constants/theme';
 import { listenPush } from '@/services/push-open';
 import type { RootStackParamList } from '@/types/navigation';
-import { AnuncioDetalhe, Anuncios } from '@/view/anuncios';
+import { PostagemDetalhe, Postagens } from '@/view/postagens';
 import Codigo from '@/view/auth/codigo';
 import Login from '@/view/auth/login';
 import { NovaPalavraPasse, TrocarPalavraPasse } from '@/view/auth/palavra-passe';
@@ -84,8 +84,8 @@ export default function RootRoutes() {
           <Stack.Screen name="Evento" component={EventoDetalheView} />
           <Stack.Screen name="MeusEventos" component={MeusEventos} />
           <Stack.Screen name="InscreverMembro" component={InscreverMembro} />
-          <Stack.Screen name="Anuncios" component={Anuncios} />
-          <Stack.Screen name="Anuncio" component={AnuncioDetalhe} />
+          <Stack.Screen name="Postagens" component={Postagens} />
+          <Stack.Screen name="Postagem" component={PostagemDetalhe} />
           <Stack.Screen name="Conteudo" component={Conteudo} />
           <Stack.Screen name="EditarPerfil" component={EditarPerfil} />
           <Stack.Screen name="Familia" component={FamiliaView} />

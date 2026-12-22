@@ -11,7 +11,6 @@ export interface Filial {
   /** Só na lista de administração: tudo o que está ligado à filial (pessoas inclui tutelados e inactivos). */
   pessoas?: number;
   eventos?: number;
-  anuncios?: number;
   conteudos?: number;
 }
 
@@ -26,7 +25,6 @@ export interface Departamento {
   /** Só na lista de administração (?todos=1) */
   pedidos?: number;
   eventos?: number;
-  anuncios?: number;
 }
 
 export interface Paginated<T> {

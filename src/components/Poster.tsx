@@ -9,7 +9,7 @@ import { CAPA } from './ConteudoCard';
 import { Watermark } from './Screen';
 
 /**
- * Topo de um evento ou anúncio: o cartaz inteiro sobre ele próprio desfocado ou, sem cartaz, o azul da igreja.
+ * Topo de um evento ou de uma postagem: o cartaz inteiro sobre ele próprio desfocado ou, sem cartaz, o azul da igreja.
  * O cartaz continua por baixo da folha, para os cantos arredondados mostrarem a imagem.
  */
 export default function Poster({ imagem, children }: { imagem: string | null; children: ReactNode }) {

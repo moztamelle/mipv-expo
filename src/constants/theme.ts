@@ -24,7 +24,7 @@ export const AREAS = {
   igreja: { icon: '#1f2352', soft: '#eceefa' },
   eventos: { icon: '#0f7f70', soft: '#ddf3ee' },
   multimedia: { icon: '#b02d58', soft: '#fbe6ec' },
-  anuncios: { icon: '#a96208', soft: '#fdefd3' },
+  postagens: { icon: '#a96208', soft: '#fdefd3' },
   familia: { icon: '#6a40c9', soft: '#eee8fd' },
   mensagens: { icon: '#1f5bd1', soft: '#e1ebfe' },
   servico: { icon: '#cf3347', soft: '#fde7e6' },

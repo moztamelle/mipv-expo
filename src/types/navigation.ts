@@ -19,8 +19,8 @@ export type RootStackParamList = {
   MeusEventos: undefined;
   Inscritos: { id: number };
   InscreverMembro: { id: number; titulo: string; permiteTutelados: boolean };
-  Anuncios: undefined;
-  Anuncio: { id: number };
+  Postagens: undefined;
+  Postagem: { id: number };
   Conteudo: { id: number };
   // Perfil
   EditarPerfil: undefined;
