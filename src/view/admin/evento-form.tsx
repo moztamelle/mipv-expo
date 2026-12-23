@@ -67,12 +67,15 @@ function Formulario({ navigation, route, evento: e }: ScreenProps<'EventoForm'> 
     vagas: e?.vagas ? String(e.vagas) : '',
     prazo_inscricao: toDateTimeInput(e?.prazo_inscricao),
     permite_tutelados: e?.permite_tutelados ?? true,
+    para: e?.apenas_servos ? 'SERVOS' : 'TODOS',
     publico_alvo: e?.publico_alvo ?? 'TODOS',
   };
 
   const { message, onSubmit } = useSubmit(async (values: typeof initial) => {
     setFalta('');
-    const body = { ...emptyToNull(values), responsaveis: values.responsaveis.map((r) => r.id) };
+    const { para, ...resto } = values;
+    const apenas_servos = para === 'SERVOS';
+    const body = { ...emptyToNull(resto), apenas_servos, permite_tutelados: !apenas_servos && values.permite_tutelados, responsaveis: values.responsaveis.map((r) => r.id) };
     const r = e ? await api.put<Evento>(`/api/eventos/${e.id}`, body) : await api.post<Evento>('/api/eventos', body);
     if (!r.ok) return r.error;
     const url = `/api/eventos/${r.data.id}`;
@@ -160,7 +163,11 @@ function Formulario({ navigation, route, evento: e }: ScreenProps<'EventoForm'> 
             <Section title="Inscrições">
               <Field name="vagas" label="Vagas (opcional)" hint="Vazio: sem limite. Cada tutelado ocupa uma vaga." keyboardType="number-pad" />
               <DateTimeField name="prazo_inscricao" label="Data limite para participar (opcional)" hint="Depois desta data e hora, ninguém pode participar nem marcar interesse. Vazio: até ao início do evento." />
-              <CheckRow label="Os fiéis podem inscrever os seus tutelados" checked={values.permite_tutelados} onPress={() => void setFieldValue('permite_tutelados', !values.permite_tutelados)} />
+              <SelectField name="para" label="Para quem é o evento" hint={values.para === 'SERVOS' ? 'Só quem serve num departamento o vê e pode participar ou marcar interesse.' : 'Todos o vêem e podem participar.'}
+                options={[{ value: 'TODOS', label: 'Para todos' }, { value: 'SERVOS', label: 'Só para quem serve na igreja' }]} />
+              {values.para === 'SERVOS'
+                ? <Txt variant="small">Só para quem serve: não se inscrevem tutelados.</Txt>
+                : <CheckRow label="Os fiéis podem inscrever os seus tutelados" checked={values.permite_tutelados} onPress={() => void setFieldValue('permite_tutelados', !values.permite_tutelados)} />}
               <SelectField name="publico_alvo" label="Público-alvo" hint="Quem recebe o aviso quando o evento é publicado." options={Object.entries(PUBLICO_LABEL).map(([value, label]) => ({ value, label }))} />
             </Section>
             <View className="gap-[12pxh]">

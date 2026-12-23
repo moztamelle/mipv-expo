@@ -34,6 +34,8 @@ export interface Evento {
   vagas: number | null;
   prazo_inscricao: string | null;
   permite_tutelados: boolean;
+  /** Só quem serve na igreja vê o evento e se inscreve. */
+  apenas_servos: boolean;
   responsavel_contacto: string | null;
   estado: EventoEstado;
   ocupadas: number;

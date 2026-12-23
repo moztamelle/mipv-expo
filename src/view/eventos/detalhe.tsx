@@ -82,6 +82,7 @@ export default function EventoDetalheView({ route, navigation }: ScreenProps<'Ev
         <Fact icon="calendar">{formatPeriod(e.inicio, e.fim)}</Fact>
         <Fact icon="pin">{e.local}{e.filial ? ` · ${e.filial}` : ''}</Fact>
         {e.departamento && <Fact icon="grid">Organizado por: {e.departamento}</Fact>}
+        {e.apenas_servos && <Fact icon="heart">Só para quem serve na igreja</Fact>}
         {e.vagas !== null && <Fact icon="users">{e.lotado ? `Lotado (${e.vagas} ${e.vagas === 1 ? 'vaga' : 'vagas'})` : `Restam ${e.vagas_restantes} de ${e.vagas} ${e.vagas === 1 ? 'vaga' : 'vagas'}`}</Fact>}
         {e.prazo_inscricao && <Fact icon="clock">Inscrições até {formatDateTime(e.prazo_inscricao)}</Fact>}
         {e.responsaveis.length > 0 && <Fact icon="user">Responsáveis: {nomes(e.responsaveis)}</Fact>}
