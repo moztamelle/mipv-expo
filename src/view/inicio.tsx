@@ -26,10 +26,12 @@ import { Image } from 'expo-image';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
-/** As três listas da página inicial; se uma falhar, falha o conjunto (é quase sempre falta de internet). */
-const load = async () => {
+const semEventos = { ok: true as const, data: { data: [] as Evento[] } as Paginated<Evento> };
+
+/** As listas da página inicial; se uma falhar, falha o conjunto (é quase sempre falta de internet). Os eventos só com sessão. */
+const load = async (comSessao: boolean) => {
   const [eventos, postagens, conteudos] = await Promise.all([
-    api.get<Paginated<Evento>>('/api/eventos', { limit: 2 }),
+    comSessao ? api.get<Paginated<Evento>>('/api/eventos', { limit: 2 }) : Promise.resolve(semEventos),
     api.get<Paginated<Postagem>>('/api/postagens', { limit: 3 }),
     api.get<Paginated<Multimedia>>('/api/multimedia', { limit: 4 }),
   ]);
@@ -41,7 +43,7 @@ const load = async () => {
 export default function Inicio() {
   const navigation = useNavigation();
   const { user, refreshUnread } = useAppInfo();
-  const { data, error, loading, reload } = useAsync(load, [user?.id]);
+  const { data, error, loading, reload } = useAsync(() => load(!!user), [user?.id]);
   const { pendente, check } = useMembresia();
   const refresh = () => {
     void check();
@@ -78,7 +80,7 @@ export default function Inicio() {
       ) : (
         <View className="overflow-hidden rounded-[24pxw] bg-primary p-[20pxw] gap-[14pxh]">
           <Txt className="text-white text-center" variant="h2">Faça parte da família MIPV</Txt>
-          <Txt className="text-white opacity-90 text-center">Crie a sua conta para participar nos eventos e receber os avisos da igreja.</Txt>
+          <Txt className="text-white opacity-90 text-center">Crie a sua conta ou entre para ver os eventos, participar e receber os avisos da igreja.</Txt>
           <View className="flex-row gap-[10pxw]">
             <Button className="flex-1" compact title="Criar conta" variant="accent" onPress={() => navigation.navigate('Registo')} />
             <Button className="flex-1" compact title="Entrar" variant="onColor" onPress={() => navigation.navigate('Login')} />
@@ -94,9 +96,9 @@ export default function Inicio() {
               {data.postagens.map((p) => <PostagemCard key={p.id} postagem={p} />)}
             </Section>
           )}
-          <Section title="Próximos eventos" action={data.eventos.length ? { label: 'Ver todos', onPress: () => navigation.navigate('Tabs', { screen: 'Eventos' }) } : undefined}>
+          {user && <Section title="Próximos eventos" action={data.eventos.length ? { label: 'Ver todos', onPress: () => navigation.navigate('Tabs', { screen: 'Eventos' }) } : undefined}>
             {data.eventos.length ? data.eventos.map((e, i) => (i === 0 ? <EventoDestaque key={e.id} evento={e} /> : <EventoCard key={e.id} evento={e} />)) : <Card><Empty icon="calendar" title="Sem eventos marcados." /></Card>}
-          </Section>
+          </Section>}
           <Section title="Últimas mensagens" action={data.conteudos.length ? { label: 'Ver todas', onPress: () => navigation.navigate('Tabs', { screen: 'Multimedia' }) } : undefined}>
             {data.conteudos.length ? data.conteudos.map((m) => <ConteudoCard key={m.id} item={m} />) : <Card><Empty icon="play" title="Ainda não há áudios nem vídeos." /></Card>}
           </Section>
