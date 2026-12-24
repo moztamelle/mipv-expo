@@ -96,8 +96,9 @@ export default function Inicio() {
               {data.postagens.map((p) => <PostagemCard key={p.id} postagem={p} />)}
             </Section>
           )}
-          {user && <Section title="Próximos eventos" action={data.eventos.length ? { label: 'Ver todos', onPress: () => navigation.navigate('Tabs', { screen: 'Eventos' }) } : undefined}>
-            {data.eventos.length ? data.eventos.map((e, i) => (i === 0 ? <EventoDestaque key={e.id} evento={e} /> : <EventoCard key={e.id} evento={e} />)) : <Card><Empty icon="calendar" title="Sem eventos marcados." /></Card>}
+          {/* Só com sessão e só se houver eventos marcados */}
+          {user && data.eventos.length > 0 && <Section title="Próximos eventos" action={{ label: 'Ver todos', onPress: () => navigation.navigate('Tabs', { screen: 'Eventos' }) }}>
+            {data.eventos.map((e, i) => (i === 0 ? <EventoDestaque key={e.id} evento={e} /> : <EventoCard key={e.id} evento={e} />))}
           </Section>}
           <Section title="Últimas mensagens" action={data.conteudos.length ? { label: 'Ver todas', onPress: () => navigation.navigate('Tabs', { screen: 'Multimedia' }) } : undefined}>
             {data.conteudos.length ? data.conteudos.map((m) => <ConteudoCard key={m.id} item={m} />) : <Card><Empty icon="play" title="Ainda não há áudios nem vídeos." /></Card>}
