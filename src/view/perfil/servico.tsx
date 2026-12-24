@@ -1,4 +1,5 @@
 import api from '@/api';
+import { nomeComTipo, nomeTipo, porTipo } from '@/model/church';
 import { errorMessage } from '@/api/api-response-status';
 import Button from '@/components/Button';
 import Card, { Section } from '@/components/Card';
@@ -43,12 +44,13 @@ export default function ServicoView() {
 
   return (
     <Screen area="servico" title="Serviço na igreja" onRefresh={done} refreshing={loading && !!data} footer={<Button title="Indicar onde sirvo" icon="plus" onPress={() => setOpen(true)} />}>
-      <Txt variant="muted">Diga em que departamentos serve na casa do Senhor. A igreja confirma cada pedido.</Txt>
+      <Txt variant="muted">Diga em que departamentos, ministérios ou órgãos serve na casa do Senhor. Pode escolher vários. A igreja confirma cada pedido.</Txt>
       {!data && (loading ? <Loading /> : <ErrorState message={errorText} onRetry={done} />)}
-      {data && !abertos.length && <Card><Empty icon="heart" title="Ainda não indicou nenhum departamento." /></Card>}
+      {data && !abertos.length && <Card><Empty icon="heart" title="Ainda não indicou onde serve." /></Card>}
       {abertos.map((s) => (
         <Card className="gap-[10pxh]" key={s.id}>
           <Txt variant="strong">{s.departamento}</Txt>
+          <Txt variant="small">{nomeTipo(s.departamento_tipo)}</Txt>
           <Badge tone={SERVICO_ESTADO[s.estado].tone}>{SERVICO_ESTADO[s.estado].label}</Badge>
           <Txt variant="small">{s.estado === 'PENDENTE' ? `Pedido em ${formatDay(s.pedido_em)}` : `Desde ${formatDay(s.decidido_em ?? s.pedido_em)}`}</Txt>
           <Button compact title={s.estado === 'PENDENTE' ? 'Retirar pedido' : 'Deixar de servir'} variant="dangerGhost" onPress={() => void sair(s)} />
@@ -58,7 +60,7 @@ export default function ServicoView() {
         <Section title="Histórico">
           {historico.map((s) => (
             <Card className="gap-[8pxh]" key={s.id}>
-              <Txt variant="strong">{s.departamento}</Txt>
+              <Txt variant="strong">{nomeComTipo({ nome: s.departamento, tipo: s.departamento_tipo })}</Txt>
               <Badge tone={SERVICO_ESTADO[s.estado].tone}>{SERVICO_ESTADO[s.estado].label}</Badge>
               {s.nota && <Txt variant="muted">{s.nota}</Txt>}
               <Txt variant="small">{formatDay(s.decidido_em ?? s.pedido_em)}</Txt>
@@ -98,9 +100,13 @@ function Escolher({ ocupados, onClose, onDone }: { ocupados: number[]; onClose: 
     <Sheet title="Onde serve?" onClose={onClose} footer={<Button title="Enviar pedido" loading={busy} disabled={!ids.length} onPress={() => void submit()} />}>
       <Alert>{error}</Alert>
       {!data && (loading ? <Loading /> : <ErrorState message={errorText} onRetry={() => void reload()} />)}
-      {data && !livres.length && <Empty icon="grid" title="Não há mais departamentos para escolher." />}
-      {livres.map((d) => (
-        <CheckRow key={d.id} label={d.nome} text={d.descricao ?? undefined} checked={ids.includes(d.id)} onPress={() => setIds(ids.includes(d.id) ? ids.filter((x) => x !== d.id) : [...ids, d.id])} />
+      {data && !livres.length && <Empty icon="grid" title="Não há mais onde escolher." />}
+      {porTipo(livres).map((g) => (
+        <Section key={g.value} title={g.varios}>
+          {g.itens.map((d) => (
+            <CheckRow key={d.id} label={d.nome} text={d.descricao ?? undefined} checked={ids.includes(d.id)} onPress={() => setIds(ids.includes(d.id) ? ids.filter((x) => x !== d.id) : [...ids, d.id])} />
+          ))}
+        </Section>
       ))}
     </Sheet>
   );

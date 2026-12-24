@@ -9,6 +9,7 @@ export interface Servico {
   id: number;
   departamento_id: number;
   departamento: string;
+  departamento_tipo?: import('./church').TipoEstrutura;
   estado: 'PENDENTE' | 'VALIDADO' | 'REJEITADO' | 'TERMINADO';
   nota?: string | null;
   pedido_em: string;

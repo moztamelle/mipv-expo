@@ -1,4 +1,5 @@
 import api from '@/api';
+import { nomeComTipo, porTipo } from '@/model/church';
 import { errorMessage } from '@/api/api-response-status';
 import { fileUrl } from '@/api/setup';
 import Button from '@/components/Button';
@@ -32,7 +33,7 @@ const schema = yup.object({
   prazo_inscricao: optionalDateTime,
   local: yup.string().trim().required('Indique o local (ou "Online").'),
   vagas: yup.string().matches(/^[1-9]\d*$/, { message: 'Tem de ser um número maior que zero.', excludeEmptyString: true }),
-  departamento_id: yup.string().required('Escolha o departamento.'),
+  departamento_id: yup.string().required('Escolha quem organiza o evento.'),
 });
 
 export default function EventoForm(props: ScreenProps<'EventoForm'>) {
@@ -127,7 +128,7 @@ function Formulario({ navigation, route, evento: e }: ScreenProps<'EventoForm'> 
     else void showInfo('Não foi possível cancelar', errorMessage(r.error));
   };
 
-  const opcoes = departamentos.map((d) => ({ value: String(d.id), label: d.nome }));
+  const opcoes = porTipo(departamentos).flatMap((g) => g.itens.map((d) => ({ value: String(d.id), label: nomeComTipo(d) })));
   // O departamento do evento pode ter sido desactivado entretanto
   if (e?.departamento_id && !opcoes.some((o) => o.value === String(e.departamento_id))) opcoes.push({ value: String(e.departamento_id), label: e.departamento ?? '' });
   const imagem = cartaz ?? (e?.imagem ? fileUrl(e.imagem) : null);
@@ -156,14 +157,14 @@ function Formulario({ navigation, route, evento: e }: ScreenProps<'EventoForm'> 
               <Field name="link_online" label="Link online (opcional)" placeholder="https://…" keyboardType="url" autoCapitalize="none" autoCorrect={false} />
             </Section>
             <Section title="Organização">
-              <SelectField name="departamento_id" label="Departamento" hint="Que organiza o evento." options={opcoes} />
+              <SelectField name="departamento_id" label="Organizado por" hint="O departamento, ministério ou órgão que organiza o evento." options={opcoes} />
               <ResponsaveisField name="responsaveis" />
               <Field name="responsavel_contacto" label="Contacto do responsável (opcional)" />
             </Section>
             <Section title="Inscrições">
               <Field name="vagas" label="Vagas (opcional)" hint="Vazio: sem limite. Cada tutelado ocupa uma vaga." keyboardType="number-pad" />
               <DateTimeField name="prazo_inscricao" label="Data limite para participar (opcional)" hint="Depois desta data e hora, ninguém pode participar nem marcar interesse. Vazio: até ao início do evento." />
-              <SelectField name="para" label="Para quem é o evento" hint={values.para === 'SERVOS' ? 'Só quem serve num departamento o vê e pode participar ou marcar interesse.' : 'Todos o vêem e podem participar.'}
+              <SelectField name="para" label="Para quem é o evento" hint={values.para === 'SERVOS' ? 'Só quem serve num departamento, ministério ou órgão o vê e pode participar ou marcar interesse.' : 'Todos o vêem e podem participar.'}
                 options={[{ value: 'TODOS', label: 'Para todos' }, { value: 'SERVOS', label: 'Só para quem serve na igreja' }]} />
               {values.para === 'SERVOS'
                 ? <Txt variant="small">Só para quem serve: não se inscrevem tutelados.</Txt>

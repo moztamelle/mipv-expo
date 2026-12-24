@@ -1,4 +1,5 @@
 import api from '@/api';
+import { porTipo } from '@/model/church';
 import Button from '@/components/Button';
 import { Section } from '@/components/Card';
 import { Alert, ErrorState, Loading } from '@/components/Feedback';
@@ -78,11 +79,16 @@ function FormularioMembro({ navigation, membro: p }: ScreenProps<'MembroForm'> &
             <Field name="observacoes" label="Observações (opcional)" multiline />
             {!p && departamentos.length > 0 && (
               <Section title="Serve na casa do Senhor">
-                <Txt variant="small">Opcional. O serviço fica já validado.</Txt>
-                {departamentos.map((d) => {
-                  const on = values.departamento_ids.includes(d.id);
-                  return <CheckRow key={d.id} label={d.nome} checked={on} onPress={() => void setFieldValue('departamento_ids', on ? values.departamento_ids.filter((x) => x !== d.id) : [...values.departamento_ids, d.id])} />;
-                })}
+                <Txt variant="small">Opcional. Pode escolher vários. O serviço fica já validado.</Txt>
+                {porTipo(departamentos).map((g) => (
+                  <React.Fragment key={g.value}>
+                    <Txt variant="label">{g.varios}</Txt>
+                    {g.itens.map((d) => {
+                      const on = values.departamento_ids.includes(d.id);
+                      return <CheckRow key={d.id} label={d.nome} checked={on} onPress={() => void setFieldValue('departamento_ids', on ? values.departamento_ids.filter((x) => x !== d.id) : [...values.departamento_ids, d.id])} />;
+                    })}
+                  </React.Fragment>
+                ))}
               </Section>
             )}
             <Alert>{message || (submitCount > 0 && Object.keys(errors).length ? 'Verifique os campos assinalados.' : '')}</Alert>
