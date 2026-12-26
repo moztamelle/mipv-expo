@@ -27,7 +27,8 @@ export interface Pessoa {
   email: string | null;
   morada: string | null;
   estado_civil: EstadoCivil | null;
-  data_batismo: string | null;
+  /** true: batizado(a); false: não; null: não indicado */
+  batizado: boolean | null;
   /** Formação e trabalho: só dos membros. */
   nivel_academico: NivelAcademico | null;
   ocupacao: Ocupacao | null;
@@ -103,3 +104,9 @@ export const SERVICO_ESTADO: Record<Servico['estado'], { label: string; tone: 'w
   REJEITADO: { label: 'Não confirmado', tone: 'danger' },
   TERMINADO: { label: 'Terminado', tone: 'neutral' },
 };
+
+/** Batizado: opções do campo (vazio = não indicado) e conversões. */
+export const BATIZADO_LABEL: Record<string, string> = { SIM: 'Sim', NAO: 'Não' };
+export const batizadoValor = (b: boolean | null | undefined) => (b === true ? 'SIM' : b === false ? 'NAO' : '');
+export const batizadoTexto = (b: boolean | null | undefined) => (b === true ? 'Sim' : b === false ? 'Não' : null);
+

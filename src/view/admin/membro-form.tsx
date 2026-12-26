@@ -1,4 +1,5 @@
 import api from '@/api';
+import { batizadoValor } from '@/model/user';
 import { porTipo } from '@/model/church';
 import Button from '@/components/Button';
 import { Section } from '@/components/Card';
@@ -12,14 +13,14 @@ import { useDepartamentos, useFiliais } from '@/hooks/use-reference';
 import useSubmit from '@/hooks/use-submit';
 import type { MembroDetalhe, Pessoa } from '@/model/user';
 import type { ScreenProps } from '@/types/navigation';
-import { emptyToNull, fullName, nascimentoESexo, optionalDate, optionalEmail, optionalPhone } from '@/utils/schemas';
+import { emptyToNull, fullName, nascimentoESexo, optionalEmail, optionalPhone } from '@/utils/schemas';
 import { Formik } from 'formik';
 import React from 'react';
 import { View } from 'react-native';
 import * as yup from 'yup';
 
 const observacoes = yup.string().max(1000, 'Use no máximo 1000 caracteres.');
-const schema = yup.object({ name: fullName, ...nascimentoESexo, data_batismo: optionalDate, telemovel: optionalPhone, email: optionalEmail, observacoes });
+const schema = yup.object({ name: fullName, ...nascimentoESexo, telemovel: optionalPhone, email: optionalEmail, observacoes });
 const schemaTutelado = yup.object({ name: fullName, ...nascimentoESexo, observacoes });
 
 const usePessoa = (id?: number) => useAsync(() => (id ? api.get<MembroDetalhe>(`/api/membros/${id}`) : Promise.resolve({ ok: true as const, data: null })), [id]);
@@ -48,7 +49,7 @@ function FormularioMembro({ navigation, membro: p }: ScreenProps<'MembroForm'> &
     nivel_academico: (p?.nivel_academico ?? '') as string,
     ocupacao: (p?.ocupacao ?? '') as string,
     area_atuacao: p?.area_atuacao ?? '',
-    data_batismo: p?.data_batismo ?? '',
+    batizado: batizadoValor(p?.batizado),
     observacoes: p?.observacoes ?? '',
     departamento_ids: [] as number[],
   };

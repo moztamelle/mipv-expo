@@ -14,7 +14,7 @@ import { useAsync } from '@/hooks/use-async';
 import { usePaged } from '@/hooks/use-paged';
 import useRefreshOnFocus from '@/hooks/use-refresh-on-focus';
 import useSearch from '@/hooks/use-search';
-import { ESTADO_CIVIL_LABEL, type MembroDetalhe, type MembroLista, NIVEL_ACADEMICO_LABEL, OCUPACAO_LABEL, SEXO_LABEL } from '@/model/user';
+import { ESTADO_CIVIL_LABEL, type MembroDetalhe, type MembroLista, NIVEL_ACADEMICO_LABEL, OCUPACAO_LABEL, SEXO_LABEL, batizadoTexto } from '@/model/user';
 import type { ScreenProps } from '@/types/navigation';
 import { ageText, formatDay } from '@/utils/format';
 import { calcSize } from '@/utils/normalize';
@@ -92,7 +92,7 @@ export function MembroView({ navigation, route }: ScreenProps<'Membro'>) {
         {p.estado_civil && <Fact icon="heart">{ESTADO_CIVIL_LABEL[p.estado_civil]}</Fact>}
         {p.nivel_academico && <Fact icon="bulb">{NIVEL_ACADEMICO_LABEL[p.nivel_academico]}</Fact>}
         {(p.ocupacao || p.area_atuacao) && <Fact icon="grid">{[p.ocupacao && OCUPACAO_LABEL[p.ocupacao], p.area_atuacao].filter(Boolean).join(' · ')}</Fact>}
-        {p.data_batismo && <Fact icon="check">Batismo: {formatDay(p.data_batismo)}</Fact>}
+        {batizadoTexto(p.batizado) && <Fact icon="check">Batizado(a): {batizadoTexto(p.batizado)}</Fact>}
         {servicos.length > 0 && <Fact icon="heart">Serve em: {servicos.map((s) => s.departamento).join(', ')}</Fact>}
         {p.observacoes && <Fact icon="info">{p.observacoes}</Fact>}
       </Card>

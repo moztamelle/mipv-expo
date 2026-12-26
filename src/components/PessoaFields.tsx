@@ -1,4 +1,4 @@
-import { ESTADO_CIVIL_LABEL, NIVEL_ACADEMICO_LABEL, OCUPACAO_LABEL, SEXO_LABEL } from '@/model/user';
+import { BATIZADO_LABEL, ESTADO_CIVIL_LABEL, NIVEL_ACADEMICO_LABEL, OCUPACAO_LABEL, SEXO_LABEL } from '@/model/user';
 import React from 'react';
 import { Choice, DateField, Field, SelectField } from './Field';
 
@@ -12,7 +12,7 @@ export const NascimentoESexo = ({ icons }: { icons?: boolean }) => (
   </>
 );
 
-export type CampoOpcional = 'morada' | 'estado_civil' | 'nivel_academico' | 'ocupacao' | 'area_atuacao' | 'data_batismo';
+export type CampoOpcional = 'morada' | 'estado_civil' | 'nivel_academico' | 'ocupacao' | 'area_atuacao' | 'batizado';
 
 /** so: mostra apenas estes campos (ex.: criar conta mostra só um; os outros completam-se depois no perfil). */
 export const CamposOpcionais = ({ icons, so }: { icons?: boolean; so?: CampoOpcional[] }) => {
@@ -24,7 +24,7 @@ export const CamposOpcionais = ({ icons, so }: { icons?: boolean; so?: CampoOpci
       {ver('nivel_academico') && <SelectField name="nivel_academico" label="Nível académico (opcional)" options={options(NIVEL_ACADEMICO_LABEL)} clearLabel="Prefiro não dizer" icon={icons ? 'bulb' : undefined} />}
       {ver('ocupacao') && <SelectField name="ocupacao" label="Ocupação (opcional)" options={options(OCUPACAO_LABEL)} clearLabel="Prefiro não dizer" icon={icons ? 'user' : undefined} />}
       {ver('area_atuacao') && <Field name="area_atuacao" label="Área de actuação (opcional)" placeholder="Ex.: Contabilidade, saúde" maxLength={150} icon={icons ? 'grid' : undefined} />}
-      {ver('data_batismo') && <DateField name="data_batismo" label="Data de batismo (opcional)" icon={icons ? 'calendar' : undefined} />}
+      {ver('batizado') && <SelectField name="batizado" label="É batizado(a)? (opcional)" options={options(BATIZADO_LABEL)} clearLabel="Prefiro não dizer" icon={icons ? 'check' : undefined} />}
     </>
   );
 };

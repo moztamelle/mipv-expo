@@ -1,4 +1,5 @@
 import api from '@/api';
+import { batizadoValor } from '@/model/user';
 import Button from '@/components/Button';
 import Card from '@/components/Card';
 import { Alert } from '@/components/Feedback';
@@ -10,16 +11,16 @@ import { useFiliais } from '@/hooks/use-reference';
 import useSubmit from '@/hooks/use-submit';
 import type { User } from '@/model/user';
 import type { ScreenProps } from '@/types/navigation';
-import { emptyToNull, fullName, nascimentoESexo, optionalDate, optionalEmail, optionalPhone } from '@/utils/schemas';
+import { emptyToNull, fullName, nascimentoESexo, optionalEmail, optionalPhone } from '@/utils/schemas';
 import useAppInfo from '@/zustand/app-info';
 import { Formik } from 'formik';
 import React from 'react';
 import { View } from 'react-native';
 import * as yup from 'yup';
 
-const schema = yup.object({ name: fullName, ...nascimentoESexo, data_batismo: optionalDate, telemovel: optionalPhone, email: optionalEmail });
+const schema = yup.object({ name: fullName, ...nascimentoESexo, telemovel: optionalPhone, email: optionalEmail });
 
-type Values = Record<'name' | 'data_nascimento' | 'sexo' | 'filial_id' | 'telemovel' | 'email' | 'morada' | 'estado_civil' | 'data_batismo' | 'nivel_academico' | 'ocupacao' | 'area_atuacao', string>;
+type Values = Record<'name' | 'data_nascimento' | 'sexo' | 'filial_id' | 'telemovel' | 'email' | 'morada' | 'estado_civil' | 'batizado' | 'nivel_academico' | 'ocupacao' | 'area_atuacao', string>;
 
 export default function EditarPerfil({ navigation }: ScreenProps<'EditarPerfil'>) {
   const { user, setUser } = useAppInfo();
@@ -48,7 +49,7 @@ export default function EditarPerfil({ navigation }: ScreenProps<'EditarPerfil'>
           email: user.email ?? '',
           morada: user.morada ?? '',
           estado_civil: user.estado_civil ?? '',
-          data_batismo: user.data_batismo ?? '',
+          batizado: batizadoValor(user.batizado),
           nivel_academico: user.nivel_academico ?? '',
           ocupacao: user.ocupacao ?? '',
           area_atuacao: user.area_atuacao ?? '',

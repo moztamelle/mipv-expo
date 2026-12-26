@@ -7,7 +7,7 @@ import Screen from '@/components/Screen';
 import { useFiliais } from '@/hooks/use-reference';
 import useSubmit from '@/hooks/use-submit';
 import type { ScreenProps } from '@/types/navigation';
-import { emailOrPhone, emptyToNull, fullName, nascimentoESexo, optionalDate, password, repeatPassword } from '@/utils/schemas';
+import { emailOrPhone, emptyToNull, fullName, nascimentoESexo, password, repeatPassword } from '@/utils/schemas';
 import { signup } from '@/viewmodel/auth';
 import { Formik } from 'formik';
 import React from 'react';
@@ -18,7 +18,6 @@ const schema = yup.object({
   name: fullName,
   email_whatsapp: emailOrPhone,
   ...nascimentoESexo,
-  data_batismo: optionalDate,
   password,
   repetir: repeatPassword,
   consentimento: yup.boolean().oneOf([true], 'É preciso aceitar para criar a conta.'),
@@ -32,7 +31,7 @@ const initial = {
   filial_id: '',
   morada: '',
   estado_civil: '',
-  data_batismo: '',
+  batizado: '',
   nivel_academico: '',
   ocupacao: '',
   area_atuacao: '',
@@ -58,7 +57,7 @@ export default function Registo({ navigation }: ScreenProps<'Registo'>) {
               <SelectField name="filial_id" icon="building" label="Filial" placeholder={filiais.find((f) => f.e_sede)?.nome} options={filiais.map((f) => ({ value: String(f.id), label: f.nome }))} />
             )}
             {/* Só 1 dos 6 campos opcionais: os restantes preenchem-se depois em Perfil > Os meus dados */}
-            <CamposOpcionais icons so={['data_batismo']} />
+            <CamposOpcionais icons so={['batizado']} />
             <Field name="password" icon="lock" label="Palavra-passe" hint="Entre 6 e 24 caracteres." secure autoCapitalize="none" autoComplete="new-password" />
             <Field name="repetir" icon="lock" label="Repetir a palavra-passe" secure autoCapitalize="none" autoComplete="new-password" />
             <View className="gap-[6pxh]">
